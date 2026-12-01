@@ -1,0 +1,80 @@
+
+services:
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - task_network
+    restart: always
+
+  frontend:
+    build: ./frontend
+    image: task-frontend:v1
+    ports:
+      - "5173:5173"
+    networks:
+      - task_network
+    restart: always
+
+  backend1:
+    build: ./backend
+    image: task-backend:v1
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    ports:
+      - "3001:3000"
+    networks:
+      - task_network
+    depends_on:
+      - db
+    restart: always
+
+  backend2:
+    image: task-backend:v1
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    ports:
+      - "3002:3000"
+    networks:
+      - task_network
+    depends_on:
+      - db
+    restart: always
+
+  backend3:
+    image: task-backend:v1
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    ports:
+      - "3003:3000"
+    networks:
+      - task_network
+    depends_on:
+      - db
+    restart: always
+
+networks:
+  task_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
